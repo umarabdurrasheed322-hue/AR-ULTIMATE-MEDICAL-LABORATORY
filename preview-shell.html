@@ -1,0 +1,107 @@
+<!doctype html><html lang="en-NG"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AR Ultimate Medical Laboratory (preview)</title><style>__CSS__</style><style>
+:root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#fff}body{margin:0;background:#fff}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:#fff}
+#frame{width:100%;margin:0 auto}#site{container-type:inline-size;container-name:pv;background:#fff;min-height:100vh}
+#site .hdr{top:env(safe-area-inset-top,0px)}
+#site.in-admin>:not(#adm-demo){display:none!important}#adm-demo{display:none}#site.in-admin #adm-demo{display:block;min-height:100vh}
+body.framed{background:#dde6ea;padding:16px 0 24px}body.framed #frame{box-shadow:0 10px 40px rgba(7,27,51,.28);border-radius:18px;overflow:clip}
+#bar{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:70;display:flex;gap:4px;align-items:center;background:#0a2248;color:#fff;border-radius:999px;padding:5px 5px 5px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#bar button,#bar a{border:0;border-radius:999px;padding:8px 13px;min-height:36px;background:transparent;color:#fff;font:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+#bar button[aria-pressed=true]{background:#98a640;color:#06222e}#bar a.adm{background:#d1a43a;color:#041636}
+@media (max-width:720px){#bar{display:none}body.framed{padding:0;background:#fff}}
+</style></head><body>
+<div id="frame"><div id="site">__SKIP__ __BANNER__ __HEADER__<main id="main" tabindex="-1">__HOME__</main>__DOCK__ __FOOTER__<div id="adm-demo" class="adm"></div></div></div>
+<div id="bar" role="group" aria-label="Preview controls"><a class="adm" href="#admin">Admin demo</a><span>Width</span><button type="button" data-w="390" aria-pressed="false">Phone</button><button type="button" data-w="820" aria-pressed="false">Tablet</button><button type="button" data-w="full" aria-pressed="true">Full</button></div>
+<script>__FX__</script><script>__CAT__</script>
+<script>
+const PAGES=__PAGES__,CFG=__CFG__,LOGO="__LOGO__",IMGS=__IMGS__;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let pendingCat="",pendingQ="",pendingSvc="";const site=$("#site"),mainEl=$("#main"),hdr=$("#site .hdr"),menuBtn=$("button[aria-controls=mobile-nav]",hdr),mnav=$("#mobile-nav");
+const clean=(v,m)=>String(v||"").replace(/[\u0000-\u001f\u007f<>]/g," ").replace(/\s+/g," ").trim().slice(0,m);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const naira=n=>n==null?"":"\u20A6"+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+function hyd(root){$$("img[data-img]",root).forEach(i=>{i.src=IMGS[i.dataset.img]||"";i.removeAttribute("data-img")})}
+function ext(root){$$('a[href^="http"]',root).forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"})}
+function setMenu(o){menuBtn.setAttribute("aria-expanded",String(o));mnav.setAttribute("data-open",String(o))}
+menuBtn.addEventListener("click",()=>setMenu(menuBtn.getAttribute("aria-expanded")!=="true"));mnav.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+/* ---------- admin demo: browser-only data, same workflow as the real dashboard ---------- */
+const DKEY="ar_demo_v2";let demo={over:{},added:[],log:[]};try{Object.assign(demo,JSON.parse(localStorage.getItem(DKEY)||"{}"))}catch(e){}
+const dsave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(demo))}catch(e){}};
+let BASE=null,CATS=[],F={q:"",st:""};
+function base(){if(BASE)return BASE;BASE=[];const d=new DOMParser().parseFromString(PAGES.tests.h,"text/html");
+  d.querySelectorAll("[data-section]").forEach(s=>{const slug=s.dataset.cat;CATS.push({slug,name:s.querySelector("summary span").textContent});
+    s.querySelectorAll("[data-test]").forEach(li=>BASE.push({slug:li.dataset.slug,name:li.querySelector(".t-name").textContent,cat:slug,price:parseInt(li.querySelector(".t-price").textContent.replace(/\D/g,""))||null,status:"published"}))});return BASE}
+const allTests=()=>base().concat(demo.added).map(t=>Object.assign({},t,demo.over[t.slug]||{}));
+const catName=s=>(CATS.find(c=>c.slug===s)||{}).name||s;
+const log=(action,name,ch)=>{demo.log.unshift({at:new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),action,name,ch});demo.log=demo.log.slice(0,60);dsave()};
+function applyOverrides(root){const by=Object.fromEntries(allTests().map(t=>[t.slug,t]));
+  $$("[data-test]",root).forEach(li=>{const t=by[li.dataset.slug];if(!t)return;if(t.status!=="published"){li.remove();return}
+    li.querySelector(".t-name").textContent=t.name;li.querySelector(".t-price").textContent=t.price==null?"Ask for price":naira(t.price);li.dataset.name=(t.name+" "+catName(t.cat)).toLowerCase();
+    const wa=li.querySelector("a[href*='wa.me']");if(wa)wa.href=wa.href.replace(/text=[^&]*/,"text="+encodeURIComponent("Hello, I would like to ask about: "+t.name))});
+  demo.added.forEach(a=>{const t=by[a.slug];if(t.status!=="published")return;const sec=$('[data-section][data-cat="'+t.cat+'"]',root);if(!sec)return;const proto=$("[data-test]",sec)||$("[data-test]",root);if(!proto)return;
+    const li=proto.cloneNode(true);li.dataset.slug=t.slug;li.dataset.cat=t.cat;li.dataset.name=(t.name+" "+catName(t.cat)).toLowerCase();li.querySelector(".t-name").textContent=t.name;li.querySelector(".t-price").textContent=t.price==null?"Ask for price":naira(t.price);
+    const wa=$("a[href*='wa.me']",li);li.querySelector(".t-body").innerHTML='<p class="text-xs text-slate-500">Added in the admin demo.</p><div class="btns"><a class="btn btn-green" href="'+(wa?wa.href.replace(/text=[^&]*/,"text="+encodeURIComponent("Hello, I would like to ask about: "+t.name)):"#")+'">Ask on WhatsApp</a></div>';(sec.querySelector("ul")).appendChild(li)})}
+const STAT={published:["Live","published"],draft:["Draft","draft"],inactive:["Off","inactive"]};
+function shell(active,inner){return '<header class="adm-top"><span class="flex items-center gap-2"><img src="'+LOGO+'" width="36" height="35" alt=""><b class="text-navy">Admin demo</b></span><a class="adm-link" href="#home">Exit demo</a></header><nav class="adm-nav" aria-label="Admin demo">'+[["admin","Dashboard"],["admin-tests","Tests & prices"],["admin-history","History"]].map(([h,l])=>'<a href="#'+h+'"'+(active===h?' aria-current="page"':"")+">"+l+"</a>").join("")+'</nav><main class="adm-main"><p class="adm-msg" style="background:#fdf0c9;color:#6b4e00">Demo: changes are saved in this browser only, so you can try the workflow. The real dashboard needs a sign-in, saves to the laboratory database and records every change.</p>'+inner+"</main>"}
+function listHtml(){const q=F.q.toLowerCase(),rows=allTests().filter(t=>(!q||t.name.toLowerCase().includes(q))&&(!F.st||t.status===F.st));
+  return '<p class="adm-hint">'+rows.length+" test"+(rows.length===1?"":"s")+". Type a new price and press Save to update it straight away.</p><ul class=\"adm-list\">"+rows.slice(0,30).map(t=>'<li><div class="adm-li-head"><a class="adm-li-name" href="#admin-edit-'+t.slug+'">'+esc(t.name)+'</a><span class="adm-badge '+STAT[t.status][1]+'">'+STAT[t.status][0]+'</span></div><p class="adm-hint">'+esc(catName(t.cat))+'</p><form class="adm-quick" data-qp="'+t.slug+'"><span class="adm-naira">\u20A6</span><input name="price" inputmode="numeric" class="input" value="'+(t.price==null?"":t.price)+'" aria-label="Price for '+esc(t.name)+'"><button class="btn btn-green adm-btn" type="submit">Save</button></form><a class="adm-link" href="#admin-edit-'+t.slug+'">Edit details</a></li>').join("")+"</ul>"+(rows.length>30?'<p class="adm-hint">Showing 30. Refine your search to see others.</p>':"")}
+function formHtml(t){const n=!t;t=t||{name:"",price:"",cat:CATS[0].slug,status:"published"};return '<a class="adm-link" href="#admin-tests">\u2190 All tests</a><h1 class="adm-h1">'+(n?"Add a test":esc(t.name))+'</h1><form class="adm-form" data-edit="'+(n?"":t.slug)+'" novalidate><div class="adm-field"><label>Test name</label><input name="name" class="input" value="'+esc(t.name)+'"><p class="adm-err" data-e="name"></p></div><div class="adm-two"><div class="adm-field"><label>Price (\u20A6)</label><input name="price" class="input" inputmode="numeric" value="'+(t.price==null?"":t.price)+'"><p class="adm-err" data-e="price"></p></div><div class="adm-field"><label>Category</label><select name="cat" class="input">'+CATS.map(c=>'<option value="'+c.slug+'"'+(c.slug===t.cat?" selected":"")+">"+esc(c.name)+"</option>").join("")+'</select></div></div><div class="adm-sticky"><button class="btn adm-btn btn-green" name="intent" value="publish">Save &amp; publish</button><button class="btn adm-btn btn-ghost" name="intent" value="draft">Save as draft</button></div>'+(n?"":'<p><button class="btn adm-btn btn-ghost" name="intent" value="inactive">Switch off (deactivate)</button></p>')+'<p class="adm-hint">Publish puts the test and price on the public catalogue now. Draft or off hides it.</p></form>'}
+function renderAdmin(n){const box=$("#adm-demo");let h;
+  if(n==="admin"){const a=allTests(),c=s=>a.filter(t=>t.status===s).length;h=shell("admin",'<h1 class="adm-h1">Dashboard</h1><div class="adm-actions"><a class="btn btn-green adm-btn" href="#admin-tests">Change a price</a><a class="btn btn-ghost adm-btn" href="#admin-new">Add a test</a><a class="btn btn-ghost adm-btn" href="#tests">View public catalogue</a></div><ul class="adm-tiles">'+[["Live tests",c("published")],["Drafts",c("draft")],["Switched off",c("inactive")]].map(([l,v])=>'<li><a href="#admin-tests"><b>'+v+"</b><span>"+l+"</span></a></li>").join("")+'</ul><h2 class="adm-h2">Latest changes</h2>'+histHtml(6)+'<p><button class="btn btn-ghost adm-btn" data-reset>Reset demo data</button></p>')}
+  else if(n==="admin-tests")h=shell(n,'<div class="adm-row"><h1 class="adm-h1">Tests &amp; prices</h1><a class="btn btn-green adm-btn" href="#admin-new">Add test</a></div><form class="adm-filter" data-search><input name="q" type="search" placeholder="Search tests\u2026" class="input" value="'+esc(F.q)+'" aria-label="Search tests"><select name="st" class="input" aria-label="Status"><option value="">Any status</option><option value="published"'+(F.st==="published"?" selected":"")+'>Live</option><option value="draft"'+(F.st==="draft"?" selected":"")+'>Draft</option><option value="inactive"'+(F.st==="inactive"?" selected":"")+'>Switched off</option></select><button class="btn btn-navy adm-btn" type="submit">Search</button></form><div id="adm-list">'+listHtml()+"</div>");
+  else if(n==="admin-new")h=shell("admin-tests",formHtml(null));
+  else if(n.startsWith("admin-edit-")){const t=allTests().find(x=>x.slug===n.slice(11));h=t?shell("admin-tests",formHtml(t)):shell("admin-tests",'<p class="adm-msg bad">Test not found.</p>')}
+  else if(n==="admin-history")h=shell(n,'<h1 class="adm-h1">Change history</h1><p class="adm-hint">Every price and content change is recorded with who made it and when.</p>'+histHtml(60));
+  else h=shell("admin",'<p class="adm-msg bad">Page not found.</p>');
+  box.innerHTML=h}
+function histHtml(k){const r=demo.log.slice(0,k);return r.length?'<ul class="adm-hist">'+r.map(x=>'<li><p><b>'+x.action+"</b> \u00B7 "+esc(x.name)+"</p>"+(x.ch?'<p class="adm-chg">'+x.ch+"</p>":"")+'<p class="adm-hint">'+x.at+" \u00B7 you (demo)</p></li>").join("")+"</ul>":'<p class="adm-hint">No changes yet. Change a price to see it recorded here.</p>'}
+$("#adm-demo").addEventListener("submit",e=>{const f=e.target;e.preventDefault();
+  if(f.hasAttribute("data-search")){F.q=f.q.value;F.st=f.st.value;$("#adm-list").innerHTML=listHtml();return}
+  if(f.hasAttribute("data-qp")){const slug=f.dataset.qp,raw=f.price.value.replace(/[\u20A6,\s]/g,""),li=f.closest("li");li.querySelectorAll(".adm-msg").forEach(x=>x.remove());const m=document.createElement("p");
+    if(!/^\d{1,8}$/.test(raw)){m.className="adm-msg bad";m.textContent="Enter a whole number in naira, e.g. 4500.";li.appendChild(m);return}
+    const t=allTests().find(x=>x.slug===slug),p=+raw;if(t.price!==p){demo.over[slug]=Object.assign(demo.over[slug]||{},{price:p});log("Price changed",t.name,"price "+naira(t.price)+" \u2192 <b>"+naira(p)+"</b>")}
+    m.className="adm-msg ok";m.innerHTML="Saved "+naira(p)+". "+(t.status==="published"?'Live on the website. <a class="adm-link" href="#tests">See the catalogue</a>':"(Not public: "+t.status+")");li.appendChild(m);return}
+  if(f.hasAttribute("data-edit")){const slug=f.dataset.edit,intent=(e.submitter&&e.submitter.value)||"publish",name=clean(f.name.value,160),raw=f.price.value.replace(/[\u20A6,\s]/g,"");let bad=false;
+    $$("[data-e]",f).forEach(x=>x.textContent="");if(name.length<2){$('[data-e=name]',f).textContent="Test name is required.";bad=true}if(raw&&!/^\d{1,8}$/.test(raw)){$('[data-e=price]',f).textContent="Enter a whole number in naira, e.g. 4500.";bad=true}if(bad)return;
+    const st=intent==="inactive"?"inactive":intent==="draft"?"draft":"published",price=raw?+raw:null,cat=f.cat.value;
+    if(!slug){const s=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"test";let u=s,i=1;while(allTests().some(x=>x.slug===u))u=s+"-"+(++i);demo.added.push({slug:u,name,cat,price,status:st});log("Added",name,"price <b>"+naira(price)+"</b> \u00B7 "+STAT[st][0])}
+    else{const t=allTests().find(x=>x.slug===slug),ch=[];if(t.price!==price)ch.push("price "+naira(t.price)+" \u2192 <b>"+naira(price)+"</b>");if(t.status!==st)ch.push("status "+STAT[t.status][0]+" \u2192 <b>"+STAT[st][0]+"</b>");if(t.name!==name)ch.push("name edited");
+      demo.over[slug]=Object.assign(demo.over[slug]||{},{name,price,cat,status:st});if(ch.length)log(t.price!==price?"Price changed":"Edited",name,ch.join(" \u00B7 "))}
+    dsave();location.hash="admin-tests";return}});
+$("#adm-demo").addEventListener("click",e=>{if(e.target.closest("[data-reset]")&&confirm("Reset all demo changes?")){demo={over:{},added:[],log:[]};dsave();render(false)}});
+/* ---------- public site ---------- */
+function nameFromHash(){return decodeURIComponent(location.hash.slice(1))||"home"}
+function render(moveFocus){let n=nameFromHash();const adm=n.startsWith("admin");site.classList.toggle("in-admin",adm);
+  if(adm){renderAdmin(n);document.title="Admin demo | AR Ultimate Medical Laboratory";window.scrollTo(0,0);return}
+  if(!PAGES[n])n="notfound";if(n.startsWith("test-")){const t=allTests().find(x=>"test-"+x.slug===n);if(t&&t.status!=="published")n="notfound"}
+  mainEl.innerHTML=PAGES[n].h;document.title=PAGES[n].t;setMenu(false);
+  const cur="#"+(n==="tests"||n.startsWith("test-")?"tests":n.startsWith("service-")?"services":n);$$("a.nav-link, a.mlink",hdr).forEach(a=>{a.getAttribute("href")===cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
+  if(n==="tests")applyOverrides(mainEl);
+  if(n.startsWith("test-")){const t=allTests().find(x=>"test-"+x.slug===n),pe=$("p.text-5xl",mainEl);if(t&&pe)pe.textContent=t.price==null?"Ask for price":naira(t.price)}
+  const cr=$("[data-cat-root]",mainEl);if(cr){if(pendingCat)cr.setAttribute("data-initial",pendingCat);if(pendingQ)cr.setAttribute("data-initial-q",pendingQ)}pendingCat="";pendingQ="";
+  if($("#phone",mainEl))wireForm();hyd(mainEl);ext(mainEl);if(window.AR_FX)AR_FX.init(mainEl);if(window.AR_CAT)AR_CAT.init(mainEl);
+  window.scrollTo(0,0);if(window.AR_FX)AR_FX.update();if(moveFocus)mainEl.focus({preventScroll:true})}
+function wireForm(){const f=$("#phone",mainEl).closest("form"),appt=!!$("#service",f),live=$("div[aria-live]",f),today=new Date().toISOString().slice(0,10);if($("#date",f))$("#date",f).min=today;if(pendingSvc&&$("#service",f))$("#service",f).value=pendingSvc;pendingSvc="";
+  f.addEventListener("submit",e=>{e.preventDefault();const v=id=>f.elements[id]?f.elements[id].value:"";if(v("company"))return;
+    const name=clean(v("name"),80),phone=clean(v("phone"),20),service=clean(v("service"),120),date=clean(v("date"),10),time=clean(v("time"),5),message=clean(v("message"),500),err={};
+    if(name.length<2)err.name="Enter your full name.";if(!/^\+?[\d\s()-]{7,20}$/.test(phone)||phone.replace(/\D/g,"").length<7)err.phone="Enter a valid phone number, e.g. +234 800 000 0000.";
+    if(appt&&!service)err.service="Enter or choose the service or test you need.";if(appt&&date&&date<today)err.date="Choose today or a future date.";if(!appt&&message.length<5)err.message="Write a short message (at least 5 characters).";
+    $$("p[id$=-err]",f).forEach(p=>p.remove());$$("[aria-invalid]",f).forEach(i=>i.setAttribute("aria-invalid","false"));live.innerHTML="";
+    Object.keys(err).forEach(k=>{const el=$("#"+k,f);el.setAttribute("aria-invalid","true");const p=document.createElement("p");p.id=k+"-err";p.setAttribute("role","alert");p.className="mt-1 text-sm text-red-700";p.textContent=err[k];el.closest("div").appendChild(p)});
+    if(Object.keys(err).length){const first=$("[aria-invalid=true]",f);if(first)first.focus();return}
+    const lines=appt?["Appointment REQUEST (not confirmed)","Name: "+name,"Phone: "+phone,"Service/test: "+service,date&&"Preferred date: "+date,time&&"Preferred time: "+time,message&&"Message: "+message]:["Website enquiry","Name: "+name,"Phone: "+phone,"Message: "+message];
+    const url="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(lines.filter(Boolean).join("\n"));
+    live.innerHTML='<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">WhatsApp should now be open with your message ready. Press send there to reach the laboratory.'+(appt?" This is a request only. It is not a confirmed appointment.":"")+' <a class="font-semibold underline" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open WhatsApp again</a></p>';window.open(url,"_blank","noopener")})}
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href");
+  if(h==="#main"){e.preventDefault();mainEl.focus();return}
+  if(a.dataset.cat!==undefined)pendingCat=a.dataset.cat;if(a.dataset.svc!==undefined)pendingSvc=a.dataset.svc;
+  if(h&&h.startsWith("#")&&location.hash===h){e.preventDefault();render(true)}});
+document.addEventListener("submit",e=>{const f=e.target;if(f.getAttribute&&f.getAttribute("action")==="/tests"){e.preventDefault();pendingQ=(f.q&&f.q.value)||"";location.hash==="#tests"?render(true):location.hash="tests"}});
+addEventListener("hashchange",()=>render(true));
+$$("#bar button").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.w;$("#frame").style.maxWidth=w==="full"?"":w+"px";document.body.classList.toggle("framed",w!=="full");$$("#bar button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+const fl=$('nav[aria-label=Footer] ul');if(fl){const li=document.createElement("li");li.innerHTML='<a href="#admin">Staff: admin demo</a>';fl.appendChild(li)}
+ext(document);render(false);
+</script></body></html>

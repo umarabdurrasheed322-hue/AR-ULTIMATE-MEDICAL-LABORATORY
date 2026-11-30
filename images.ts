@@ -1,0 +1,13 @@
+/** Photography library (public/images). Admin > Services lets staff pick one per service. Images are illustrative (generated), not photographs of real staff. */
+export const IMAGES = {
+  "hero-stethoscope": { src: "/images/hero-stethoscope.jpg", w: 985, h: 860, label: "Doctor with stethoscope and patient", alt: "Healthcare professional examining a patient with a stethoscope in a modern laboratory" },
+  checkup: { src: "/images/checkup.jpg", w: 984, h: 628, label: "Medical check-up", alt: "Doctor listening to a patient with a stethoscope during a check-up" },
+  doctor: { src: "/images/doctor.jpg", w: 560, h: 628, label: "Doctor portrait", alt: "Doctor in a white coat with a stethoscope" },
+  scientist: { src: "/images/scientist.jpg", w: 654, h: 502, label: "Scientist at microscope", alt: "Laboratory scientist in a lab coat, mask and gloves using a microscope" },
+  microscope: { src: "/images/microscope.jpg", w: 364, h: 394, label: "Microscope", alt: "Laboratory microscope on a clean workbench" },
+  "blood-sample": { src: "/images/blood-sample.jpg", w: 264, h: 394, label: "Blood sample tube", alt: "Gloved hand holding a blood sample tube" },
+  centrifuge: { src: "/images/centrifuge.jpg", w: 482, h: 264, label: "Centrifuge", alt: "Laboratory centrifuge loaded with sample tubes" },
+  "tube-rack": { src: "/images/tube-rack.jpg", w: 462, h: 264, label: "Sample tube rack", alt: "Rack of blood sample tubes in a laboratory" },
+} as const;
+export type ImageKey = keyof typeof IMAGES;
+export const IMAGE_KEYS = Object.keys(IMAGES) as ImageKey[];
