@@ -7,7 +7,7 @@ export default function HeroScene() {
     <div className="scene hero-photo" data-scene>
       <div className="layer" style={{ "--k": 0.25 } as CSSProperties} aria-hidden="true"><i className="hp-ring" /><i className="hp-ring r2" /></div>
       <div className="layer" style={{ "--k": 0.55 } as CSSProperties}>
-        <div className="hp-frame"><Photo k="hero-stethoscope" fill priority sizes="(min-width: 1024px) 540px, 92vw" className="hp-img object-cover" /></div>
+        <div className="hp-frame"><Photo k="hero-stethoscope" fill sizes="(min-width: 1024px) 540px, 92vw" className="hp-img object-cover" /></div>
       </div>
       <div className="layer" style={{ "--k": 1.25 } as CSSProperties} aria-hidden="true">
         <figure className="hp-card hp-c1"><Photo k="blood-sample" fill decorative sizes="150px" className="object-cover" /></figure>

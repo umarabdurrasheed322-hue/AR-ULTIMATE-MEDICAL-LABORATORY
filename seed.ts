@@ -16,6 +16,12 @@ create table if not exists settings (key text primary key, value text not null d
 create table if not exists campaign (id int primary key, active boolean not null default false, start_date text not null default '', end_date text not null default '', eyebrow text not null default '', title text not null default '', highlight text not null default '', body text not null default '', list_title text not null default '', items jsonb not null default '[]', cta_label text not null default '');
 create table if not exists audit_log (id serial primary key, at timestamptz not null default now(), user_id int, user_email text, action text not null, entity text not null, entity_id int, entity_name text, changes jsonb);
 alter table services add column if not exists image text;
+alter table campaign add column if not exists badge text not null default '';
+alter table campaign add column if not exists offers jsonb not null default '[]';
+alter table campaign add column if not exists extras_title text not null default '';
+alter table campaign add column if not exists extras jsonb not null default '[]';
+alter table campaign add column if not exists notes jsonb not null default '[]';
+alter table campaign add column if not exists validity text not null default '';
 create index if not exists tests_cat on tests(category_id); create index if not exists audit_at on audit_log(at desc);
 `;
 
@@ -80,6 +86,16 @@ const FAQS: [string, string][] = [
   ["What personal information should I send in a request?", "Only your name, phone number and what you need. Do not send medical history or other sensitive details through the forms."],
 ];
 
+const PROMO = {
+  eyebrow: "Pre-Ramadan", title: "Pre-Ramadan Medical Check-Up", highlight: "", body: "Prepare for a healthier Ramadan with our comprehensive medical screening services.", badge: "Ramadan Promotion",
+  offers: [{ label: "Men", original: 81000, promo: 65000 }, { label: "Women", original: 71000, promo: 55000 }],
+  list_title: "Tests included", items: ["Full Blood Count", "Kidney Function Test", "Liver Function Test", "Hepatitis B and C Screening", "Venereal Disease Screening", "HIV Screening", "Cholesterol Profile", "Diabetes Test", "Body Electrolyte", "Urine for Bladder Infection", "Prostate Antigen Test"],
+  extras_title: "Additional screening services", extras: ["Cancer Screening", "Cervical Screening", "Breast Scan", "Total Abdominal Scan", "Pelvic Scan and others"],
+  notes: ["Our mobile team can visit clients to collect samples and deliver their results.", "Corporate bodies, organisations, schools and offices can contact us for private negotiations."],
+  validity: "This promotional opportunity lasts until one week before Ramadan.", cta_label: "Book Your Test",
+};
+const PROMO_ARGS = () => [PROMO.eyebrow, PROMO.title, PROMO.highlight, PROMO.body, PROMO.badge, JSON.stringify(PROMO.offers), PROMO.list_title, JSON.stringify(PROMO.items), PROMO.extras_title, JSON.stringify(PROMO.extras), JSON.stringify(PROMO.notes), PROMO.validity, PROMO.cta_label];
+
 type Qf = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export async function seedIfEmpty(d: { q: Qf }) {
   const q = d.q;
@@ -97,10 +113,10 @@ export async function seedIfEmpty(d: { q: Qf }) {
     for (const [i, s] of SERVICES.entries()) await q("insert into services(slug,name,short,description,points,status,sort_order,image) values($1,$2,$3,$4,$5::jsonb,'published',$6,$7)", [slugify(s.n), s.n, s.s, s.d, JSON.stringify(s.pts), i + 1, SERVICE_IMAGES[slugify(s.n)] ?? ""]);
     for (const [i, f] of FAQS.entries()) await q("insert into faqs(question,answer,sort_order) values($1,$2,$3)", [f[0], f[1], i + 1]);
     for (const [k, v] of Object.entries({ phone: "+2348054434972", whatsapp: "2348068339574", email: "", address: "No. 1, Kasumu Aleshinloye Street,\nAgidingbi, Ikeja,\nLagos State, Nigeria.", hours: "", hours_note: "Please contact us to confirm opening hours.", facebook: "", instagram: "", x: "", live: "false", about_story: "", about_mission: "", about_vision: "", about_values: "", about_team: "" })) await q("insert into settings(key,value) values($1,$2)", [k, v]);
-    await q("insert into campaign(id,active,eyebrow,title,highlight,body,list_title,items,cta_label) values(1,true,'Pre-Ramadan','Know your health status.','health',$1,'Pre-Ramadan check-up',$2::jsonb,'Book your test appointment today')",
-      ["Start Ramadan by knowing your health status. As a Muslim, taking time to understand your wellbeing is an important part of preparing for the month ahead.", JSON.stringify(["All types of laboratory tests", "Ultrasound services", "General medical check-ups", "Specialist referrals"])]);
+    await q("insert into campaign(id,active,eyebrow,title,highlight,body,badge,offers,list_title,items,extras_title,extras,notes,validity,cta_label) values(1,true,$1,$2,$3,$4,$5,$6::jsonb,$7,$8::jsonb,$9,$10::jsonb,$11::jsonb,$12,$13)", PROMO_ARGS());
     await q("insert into audit_log(user_email,action,entity,entity_name,changes) values('system','import','catalogue','Initial catalogue',$1::jsonb)", [JSON.stringify({ tests: TESTS.length, packages: PACKAGES.length, source: "Printed price list (initial prices approved by the laboratory owner)" })]);
   }
+  await q("update campaign set eyebrow=$1,title=$2,highlight=$3,body=$4,badge=$5,offers=$6::jsonb,list_title=$7,items=$8::jsonb,extras_title=$9,extras=$10::jsonb,notes=$11::jsonb,validity=$12,cta_label=$13 where id=1 and offers='[]'::jsonb and title='Know your health status.'", PROMO_ARGS()); // older databases: replace the first simple campaign with the Pre-Ramadan promotion once
   for (const [slug, img] of Object.entries(SERVICE_IMAGES)) await q("update services set image=$2 where slug=$1 and image is null", [slug, img]); // older databases: give services their photos once
   if (Number((await q("select count(*)::int c from users"))[0].c) === 0) {
     let email = process.env.ADMIN_EMAIL?.trim().toLowerCase(), pw = process.env.ADMIN_PASSWORD;

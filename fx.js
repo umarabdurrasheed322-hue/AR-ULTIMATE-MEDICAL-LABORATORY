@@ -45,7 +45,9 @@
       if (reduce) return;
       D.querySelectorAll("[data-parallax]").forEach(function (el) {
         var r = el.getBoundingClientRect(); if (r.bottom < -300 || r.top > W.innerHeight + 300) return;
-        el.style.translate = "0 " + ((r.top + r.height / 2 - W.innerHeight / 2) * parseFloat(el.getAttribute("data-parallax"))).toFixed(1) + "px";
+        var v = (r.top + r.height / 2 - W.innerHeight / 2) * parseFloat(el.getAttribute("data-parallax"));
+        if (el.classList.contains("par") && el.parentElement) { var lim = el.parentElement.getBoundingClientRect().height * 0.06; v = Math.max(-lim, Math.min(lim, v)); } /* photos never slide past their hidden margin */
+        el.style.translate = "0 " + v.toFixed(1) + "px";
       });
     });
   }

@@ -8,6 +8,10 @@ export const IMAGES = {
   "blood-sample": { src: "/images/blood-sample.jpg", w: 264, h: 394, label: "Blood sample tube", alt: "Gloved hand holding a blood sample tube" },
   centrifuge: { src: "/images/centrifuge.jpg", w: 482, h: 264, label: "Centrifuge", alt: "Laboratory centrifuge loaded with sample tubes" },
   "tube-rack": { src: "/images/tube-rack.jpg", w: 462, h: 264, label: "Sample tube rack", alt: "Rack of blood sample tubes in a laboratory" },
+  "scientist-m": { src: "/images/scientist-m.jpg", w: 1200, h: 675, label: "Scientist at microscope (close-up)", alt: "Laboratory scientist in a mask and safety glasses looking through a microscope" },
+  "scientist-f": { src: "/images/scientist-f.jpg", w: 1024, h: 768, label: "Scientist with blood sample", alt: "Laboratory scientist in a hair cap, mask and gloves holding up a blood sample tube" },
+  "blood-tubes": { src: "/images/blood-tubes.jpg", w: 616, h: 655, label: "Blood collection tubes in rack", alt: "Gloved hand placing blood collection tubes in a rack" },
+  "urine-sample": { src: "/images/urine-sample.jpg", w: 1000, h: 667, label: "Urine specimen container", alt: "Gloved hands handling a urine specimen container" },
 } as const;
 export type ImageKey = keyof typeof IMAGES;
 export const IMAGE_KEYS = Object.keys(IMAGES) as ImageKey[];

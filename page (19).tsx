@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getServices, loadSite } from "@/lib/content";
-import { waLink, telLink, phoneDisplay } from "@/config/site";
+import { waLink } from "@/config/site";
 import { meta } from "@/lib/seo";
 import { rv } from "@/lib/fx";
 import PageHero from "@/components/PageHero";
 import ServiceVisual from "@/components/ServiceVisual";
-import { ArrowIcon, WhatsAppIcon, PhoneIcon } from "@/components/Icons";
+import { ArrowIcon, WhatsAppIcon } from "@/components/Icons";
 type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P) { const { slug } = await params; const v = (await getServices()).find((x) => x.slug === slug); return v ? meta(v.name, v.description, `/services/${v.slug}`) : {}; }
 export default async function ServicePage({ params }: P) {
@@ -23,11 +23,10 @@ export default async function ServicePage({ params }: P) {
         <ul className="mt-4 flex flex-wrap gap-2">{all.filter((x) => x.slug !== v.slug).map((x) => <li key={x.slug}><Link href={`/services/${x.slug}`} className="chip-link">{x.name}</Link></li>)}</ul>
       </div>
       <aside className="stack-a h-fit self-start lg:sticky lg:top-28" data-tilt {...rv(1)}>
-        <ServiceVisual i={i} image={v.image} className="!min-h-[11rem]" /><h2 className="mt-5 text-2xl !text-white">Ask about this service</h2>
+        <ServiceVisual i={i} image={v.image} className="hidden !min-h-[11rem] md:grid" /><h2 className="text-2xl !text-white md:mt-5">Ask about this service</h2>
         <div className="mt-5 grid gap-3">
           <a href={waLink(`Hello, I would like to ask about: ${v.name}`)} className="btn btn-green"><WhatsAppIcon /> WhatsApp us</a>
-          <a href={telLink()} className="btn btn-line-light"><PhoneIcon /> {phoneDisplay()}</a>
-          <Link href="/appointments" className="btn btn-light">Request an appointment <ArrowIcon /></Link>
+                    <Link href="/appointments" className="btn btn-light">Request an appointment <ArrowIcon /></Link>
         </div>
       </aside>
     </section>

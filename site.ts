@@ -12,7 +12,7 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   /** true = search engines blocked + preview notice shown. Set false when the items named in previewNotice are done. */
   placeholderMode: true,
-  previewNotice: "Preview build. Opening hours, the email address and the About page text can be added in the admin dashboard.",
+  previewNotice: "Preview build. More details coming soon.",
   /** Official logo (extracted from the laboratory's photograph) lives in /public/brand/logo.png. Replace that file with a vector or higher-resolution original when available. */
   logo: { src: "/brand/logo.png", alt: "AR Ultimate Medical Laboratory logo", width: 860, height: 838, wordmark: ["AR ULTIMATE", "MEDICAL LABORATORY"] },
   phone: "+2348054434972",

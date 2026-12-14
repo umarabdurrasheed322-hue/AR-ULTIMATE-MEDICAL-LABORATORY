@@ -16,7 +16,7 @@ export default async function Footer() {
           <div className="mt-4 flex gap-4 text-sm">{Object.entries(s.social).filter(([, u]) => u).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noopener noreferrer" className="capitalize underline">{k}</a>)}</div>
         </div>
         <nav aria-label="Footer"><p className={h}>Explore</p><ul className="space-y-2.5 text-sm text-white/80">{[...nav, { href: "/privacy", label: "Privacy policy" }].map((n) => <li key={n.href}><Link href={n.href} className="transition hover:text-mint">{n.label}</Link></li>)}</ul></nav>
-        <div><p className={h}>Services</p><ul className="space-y-2.5 text-sm text-white/80">{services.map((v) => <li key={v.slug}><Link href={`/services/${v.slug}`} className="transition hover:text-mint">{v.name}</Link></li>)}</ul></div>
+        <div className="hidden md:block"><p className={h}>Services</p><ul className="space-y-2.5 text-sm text-white/80">{services.map((v) => <li key={v.slug}><Link href={`/services/${v.slug}`} className="transition hover:text-mint">{v.name}</Link></li>)}</ul></div>
         <address className="space-y-3 text-sm not-italic text-white/85">
           <p className={h}>Visit and contact</p>
           <p className="flex gap-3"><PinIcon /><span>{s.addressLines.map((l) => <span key={l} className="block">{l}</span>)}<a href={directionsLink()} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-mint underline">Get directions</a></span></p>

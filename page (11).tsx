@@ -22,12 +22,18 @@ export default async function Content() {
       <ActionForm action={saveCampaign} className="adm-form">
         <label className="adm-check"><input type="checkbox" name="active" defaultChecked={c.active} /> Show this campaign on the home page</label>
         <div className="adm-two"><Field name="start_date" label="Start date (optional)"><input id="start_date" name="start_date" type="date" defaultValue={c.start_date} className="input" /></Field><Field name="end_date" label="End date (optional)" hint="It switches off by itself after this day."><input id="end_date" name="end_date" type="date" defaultValue={c.end_date} className="input" /></Field></div>
-        <div className="adm-two"><Field name="eyebrow" label="Small heading"><input id="eyebrow" name="eyebrow" defaultValue={c.eyebrow} className="input" /></Field><Field name="highlight" label="Highlighted word"><input id="highlight" name="highlight" defaultValue={c.highlight} className="input" /></Field></div>
+        <div className="adm-two"><Field name="badge" label="Promotion label" hint="Small tag, e.g. Ramadan Promotion."><input id="badge" name="badge" defaultValue={c.badge} className="input" /></Field><Field name="eyebrow" label="Small heading (simple layout)"><input id="eyebrow" name="eyebrow" defaultValue={c.eyebrow} className="input" /></Field></div>
         <Field name="title" label="Headline"><input id="title" name="title" defaultValue={c.title} className="input" /></Field>
-        <Field name="body" label="Message"><textarea id="body" name="body" defaultValue={c.body} className="input" rows={3} /></Field>
-        <Field name="list_title" label="List title"><input id="list_title" name="list_title" defaultValue={c.list_title} className="input" /></Field>
-        <Field name="items" label="List items (one per line)"><textarea id="items" name="items" defaultValue={(c.items ?? []).join("\n")} className="input" rows={4} /></Field>
-        <Field name="cta_label" label="Button text"><input id="cta_label" name="cta_label" defaultValue={c.cta_label} className="input" /></Field>
+        <Field name="body" label="Message under the headline"><textarea id="body" name="body" defaultValue={c.body} className="input" rows={2} /></Field>
+        <Field name="offers" label="Pricing cards (one per line)" hint="Label | original price | promotional price. Example: Men | 81000 | 65000. Leave the original price empty to show only the new price. Clear all lines to use the simple layout."><textarea id="offers" name="offers" defaultValue={(c.offers ?? []).map((o: { label: string; original: number | null; promo: number }) => `${o.label} | ${o.original ?? ""} | ${o.promo}`).join("\n")} className="input" rows={3} /></Field>
+        <Field name="list_title" label="Tests list title"><input id="list_title" name="list_title" defaultValue={c.list_title} className="input" /></Field>
+        <Field name="items" label="Tests included (one per line)"><textarea id="items" name="items" defaultValue={(c.items ?? []).join("\n")} className="input" rows={6} /></Field>
+        <Field name="extras_title" label="Second list title (optional)"><input id="extras_title" name="extras_title" defaultValue={c.extras_title} className="input" /></Field>
+        <Field name="extras" label="Additional services (one per line)"><textarea id="extras" name="extras" defaultValue={(c.extras ?? []).join("\n")} className="input" rows={4} /></Field>
+        <Field name="notes" label="Information notes (one per line)"><textarea id="notes" name="notes" defaultValue={(c.notes ?? []).join("\n")} className="input" rows={3} /></Field>
+        <Field name="validity" label="Validity message" hint="Text only. Use the end date above to switch the promotion off automatically."><input id="validity" name="validity" defaultValue={c.validity} className="input" /></Field>
+        <Field name="highlight" label="Highlighted word (simple layout)"><input id="highlight" name="highlight" defaultValue={c.highlight} className="input" /></Field>
+        <Field name="cta_label" label="Button text (simple layout)"><input id="cta_label" name="cta_label" defaultValue={c.cta_label} className="input" /></Field>
         <Submit>Save campaign</Submit></ActionForm></section>
     <section className="adm-card"><h2 className="adm-h2">About page text</h2><p className="adm-hint">Leave a box empty to show “to be added”. Only write what the laboratory has confirmed.</p>
       <ActionForm action={saveAbout} className="adm-form">

@@ -20,7 +20,7 @@ IMGS = {}
 for f in sorted((ROOT / "public/images").glob("*.jpg")):          # photos are embedded once (WebP) and referenced by key, so pages stay small
     g = Image.open(f).convert("RGB"); bb = io.BytesIO(); g.save(bb, "WEBP", quality=84); IMGS[f.stem] = "data:image/webp;base64," + base64.b64encode(bb.getvalue()).decode()
 
-STATIC = {"/": "home", "/about": "about", "/services": "services", "/tests": "tests", "/packages": "packages", "/appointments": "appointments", "/faq": "faq", "/contact": "contact", "/privacy": "privacy"}
+STATIC = {"/": "home", "/about": "about", "/services": "services", "/tests": "tests", "/packages": "packages", "/promotion": "promotion", "/appointments": "appointments", "/faq": "faq", "/contact": "contact", "/privacy": "privacy"}
 def route(href):
     p, _, q = href.replace("&amp;", "&").partition("?"); p = p.split("#")[0].rstrip("/") or "/"
     n = STATIC.get(p) or ("test-" + p[7:] if p.startswith("/tests/") else "service-" + p[10:] if p.startswith("/services/") else "notfound")

@@ -7,7 +7,8 @@ export type PTest = { id: number; slug: string; name: string; description: strin
 export type PCategory = { slug: string; name: string; group_name: string | null; tests: PTest[] };
 export type PPackage = { id: number; slug: string; name: string; description: string | null; prices: { label: string; price: number }[]; items: { name: string; slug: string | null }[] };
 export type PService = { slug: string; name: string; short: string; description: string; points: string[]; image: string | null };
-export type PCampaign = { eyebrow: string; title: string; highlight: string; body: string; list_title: string; items: string[]; cta_label: string };
+export type POffer = { label: string; original: number | null; promo: number };
+export type PCampaign = { eyebrow: string; title: string; highlight: string; body: string; list_title: string; items: string[]; cta_label: string; badge: string; offers: POffer[]; extras_title: string; extras: string[]; notes: string[]; validity: string };
 
 /** Applies database settings onto siteConfig (global, identical for every visitor) and returns About text. */
 export const loadSite = cache(async () => {
@@ -39,5 +40,5 @@ export const getServices = cache(async (): Promise<PService[]> => (await q("sele
 export const getFaqs = cache(async () => (await q("select question,answer from faqs where status='published' order by sort_order,id")) as { question: string; answer: string }[]);
 export const getCampaign = cache(async (): Promise<PCampaign | null> => {
   const r = (await q("select * from campaign where id=1 and active and (start_date='' or start_date <= to_char(now() at time zone 'Africa/Lagos','YYYY-MM-DD')) and (end_date='' or end_date >= to_char(now() at time zone 'Africa/Lagos','YYYY-MM-DD'))"))[0];
-  return r ? { eyebrow: r.eyebrow, title: r.title, highlight: r.highlight, body: r.body, list_title: r.list_title, items: r.items ?? [], cta_label: r.cta_label } : null;
+  return r ? { eyebrow: r.eyebrow, title: r.title, highlight: r.highlight, body: r.body, list_title: r.list_title, items: r.items ?? [], cta_label: r.cta_label, badge: r.badge, offers: r.offers ?? [], extras_title: r.extras_title, extras: r.extras ?? [], notes: r.notes ?? [], validity: r.validity } : null;
 });

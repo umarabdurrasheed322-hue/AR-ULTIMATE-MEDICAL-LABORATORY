@@ -97,6 +97,7 @@ function wireForm(){const f=$("#phone",mainEl).closest("form"),appt=!!$("#servic
     live.innerHTML='<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">WhatsApp should now be open with your message ready. Press send there to reach the laboratory.'+(appt?" This is a request only. It is not a confirmed appointment.":"")+' <a class="font-semibold underline" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open WhatsApp again</a></p>';window.open(url,"_blank","noopener")})}
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href");
   if(h==="#main"){e.preventDefault();mainEl.focus();return}
+  if(h&&h.startsWith("#")&&h.length>1&&!PAGES[h.slice(1)]&&!h.startsWith("#admin")){const t=document.getElementById(h.slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth",block:"start"});return}}
   if(a.dataset.cat!==undefined)pendingCat=a.dataset.cat;if(a.dataset.svc!==undefined)pendingSvc=a.dataset.svc;
   if(h&&h.startsWith("#")&&location.hash===h){e.preventDefault();render(true)}});
 document.addEventListener("submit",e=>{const f=e.target;if(f.getAttribute&&f.getAttribute("action")==="/tests"){e.preventDefault();pendingQ=(f.q&&f.q.value)||"";location.hash==="#tests"?render(true):location.hash="tests"}});

@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import MobileDock from "@/components/MobileDock";
 import FxBoot from "@/components/FxBoot";
 import ChromeGate from "@/components/ChromeGate";
-import { siteConfig, waLink, telLink, phoneDisplay } from "@/config/site";
+import { siteConfig, telLink, phoneDisplay } from "@/config/site";
 import { loadSite } from "@/lib/content";
 export const dynamic = "force-dynamic"; // content is edited in /admin and must show immediately
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const top = (<>
     <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">Skip to content</a>
     {siteConfig.placeholderMode && siteConfig.previewNotice && <div role="note" className="bg-gold-soft px-4 py-1.5 text-center text-xs font-medium text-navy">{siteConfig.previewNotice}</div>}
-    <Header phoneText={phoneDisplay()} tel={telLink()} wa={waLink("Hello, I would like to make an enquiry.")} />
+    <Header phoneText={phoneDisplay()} tel={telLink()} />
   </>);
   return (
     <html lang="en-NG">

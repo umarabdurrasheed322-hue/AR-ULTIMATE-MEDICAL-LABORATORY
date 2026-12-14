@@ -1,9 +1,9 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import type { PCategory, PTest } from "@/lib/content";
-import { siteConfig, waLink, telLink } from "@/config/site";
+import { siteConfig, waLink } from "@/config/site";
 import { naira } from "@/lib/validate";
-import { WhatsAppIcon, PhoneIcon } from "./Icons";
+import { WhatsAppIcon } from "./Icons";
 const price = (t: PTest) => (t.price != null ? naira(t.price) : "Ask for price");
 /** Searchable, expandable test catalogue. Fully server-rendered; /catalogue.js adds the live search and category filter. */
 export default function CatalogueView({ categories, initialCat = "", initialQ = "" }: { categories: PCategory[]; initialCat?: string; initialQ?: string }) {
@@ -33,9 +33,7 @@ export default function CatalogueView({ categories, initialCat = "", initialQ = 
                         <p className="text-xs text-slate-500">Prices are the laboratory&apos;s listed prices. Please confirm with the laboratory before your visit. Payment is made at the laboratory.</p>
                         <div className="btns">
                           <a href={waLink(`Hello, I would like to ask about: ${t.name}`)} className="btn btn-green"><WhatsAppIcon /> Ask on WhatsApp</a>
-                          <a href={telLink()} className="btn btn-ghost"><PhoneIcon /> Call</a>
                           <Link href={`/appointments?test=${encodeURIComponent(t.name)}`} className="btn btn-ghost">Request appointment</Link>
-                          <Link href={`/tests/${t.slug}`} className="btn btn-ghost">Details</Link>
                         </div>
                       </div></details>
                   </li>))}
