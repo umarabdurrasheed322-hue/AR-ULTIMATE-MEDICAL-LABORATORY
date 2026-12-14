@@ -39,3 +39,17 @@ Passwords are hashed (scrypt); sessions are random tokens stored hashed, in Http
 - Replace any file in `public/images/` with a sharper photo of the same name (or add a new one in `src/lib/images.ts`). Larger originals will look noticeably crisper.
 - Each service's photo is chosen in Admin > Services ("No photo" shows the icon plate). Ultrasound currently has no photo.
 - Motion respects `prefers-reduced-motion`. Photos are lazy-loaded and served as responsive WebP/AVIF by `next/image`.
+
+## Seasonal promotion (Pre-Ramadan)
+Admin > Website content > Seasonal campaign controls the homepage banner and the full promotion section together: pricing cards (`Men | 81000 | 65000` per line, the original price is shown struck through), tests included, additional services, information notes, validity text and an optional end date. Untick "Show this campaign" to remove both instantly. No expiry date is set; add one in the End date field if you want it to switch off by itself.
+Book Your Test opens the appointment form with the package pre-filled; WhatsApp Enquiry opens WhatsApp with a message naming the package.
+New photographs (scientists, blood tubes, urine specimen) are in `public/images/`; they are stock-style images, so confirm the laboratory has the right to use them.
+
+## Phone-first layout (design rules)
+Most visitors use phones, so the pages are deliberately calm: no photo above the fold, one fixed bar (Call, WhatsApp, Book now) instead of repeated buttons, phone numbers only in the footer and Contact page, compact lists for services and packages, and the full Pre-Ramadan offer on its own page (`/promotion`) with one slim banner on the home page. Photos appear on desktop, and on the About page.
+
+## Phone-first layout (what shows where)
+- Home (phone): text-only first screen, one promo banner, services list, test search and category chips, package price rows, short About with the address, three steps, four FAQs. No photos on the phone home page.
+- Call, WhatsApp and Book live in one fixed bar at the bottom of every page on phones. They are not repeated as buttons inside pages.
+- The full Ramadan offer is on `/promotion`; the home page only has the banner. Phone numbers appear in the footer and on the Contact page.
+- Photos appear on desktop headers, the About page gallery and the promotion page (desktop only). Edit About copy in Admin > Website content.
